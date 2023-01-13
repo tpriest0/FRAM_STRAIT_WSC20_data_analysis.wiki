@@ -30,7 +30,7 @@ The ribosomal protein gene nucleotide sequences will be clustered using mmseqs2 
 
 `mmseqs easy-cluster --cov-mode 1 --cluster-mode 2 --min-seq-id 0.975 --threads 6 RBP_L6/RBP_L6_all_nucleotide_seqs.fa RBP_L6/RBP_L6_all_nucleotide_seqs_clustered RBP_L6tmp`
 
-`mmseqs easy-cluster --cov-mode 1 --cluster-mode 2 --min-seq-id 0.98.3 --threads 6 RBP_S8/RBP_S8_all_nucleotide_seqs.fa RBP_S8/RBP_S8_all_nucleotide_seqs_clustered RBP_S8/tmp`
+`mmseqs easy-cluster --cov-mode 1 --cluster-mode 2 --min-seq-id 0.983 --threads 6 RBP_S8/RBP_S8_all_nucleotide_seqs.fa RBP_S8/RBP_S8_all_nucleotide_seqs_clustered RBP_S8/tmp`
 
 The output of the above commands will be three files with the suffixes '_cluster.tsv' '_rep_seq.fasta' '_all_seq.fasta'.
 
