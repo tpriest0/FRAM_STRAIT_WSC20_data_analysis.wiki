@@ -92,7 +92,7 @@ Step 1: Retrieve annotation information of RBP_L6 proteins from gene table
 
 Step 2: Tidy up gene names in RBP L6 species abundance file to match original gene names
 
-`sed -i 's/%%%RP_L6//' FRAM_WSC20_RBP_L6_species_reps_raw_and_norm_abund.txt`
+`sed -i 's/%%%RBP_L6//' FRAM_WSC20_RBP_L6_species_reps_raw_and_norm_abund.txt`
 
 Step 3: Add GTDB taxonomy to the RBP L6 species abundance file
 
