@@ -41,9 +41,19 @@ The output of the above commands will be three files with the suffixes '_cluster
 
 Using the 'cluster.tsv' file, we can now identify species representatives and determine their relative abundance in each sample:
 
-#### Determine the number of RBP L6 genes per sample
+#### Determine the number of genes per sample for each of the selected RBP genes 
+
+The below command is for the RBP_L6 gene. Replace the input and output file names for the other three RBP genes.
 
 `awk '{FS=OFS="\t"}{gsub("-read.*","",$2)}1' RP_L6_all_nucleotide_seqs_clustered_cluster.tsv | awk '{FS=OFS="\t"}{print $2,"1"}' | sort -k1,1 | awk '{FS=OFS="\t"}FNR==NR{a[$1]+=$2;}END{for (i in a) print i,a[i]}' > RBP_L6_num_genes_per_sample.txt`
+
+When you have the four output files, they can be combined into a single table format. Then we will take the average value across the four RBP genes per samples as our 'number of microbial genomes'
+
+
+
+
+
+## Estimate the number of genomes present in each sample
 
 #### Define species names for the representative sequences and create a species name to original gene name file
 
