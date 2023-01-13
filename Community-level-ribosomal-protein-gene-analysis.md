@@ -4,7 +4,7 @@ This wiki encapsulates the pipeline used to analyse microbial community diversit
 
 As the complete functional gene profiles have already been constructed, we can easily extract the names of genes identified as ribosomal proteins.
 
-For this step, a simple bash script is provided under the Scripts folder of this directory - called 'Extract_RBP_seqs_from_gene_table.sh'
+For this step, a simple bash script is provided under the [Scripts](https://github.com/tpriest0/FRAM_STRAIT_WSC_2020_data_analysis/tree/main/Scripts) folder of this directory - called 'Extract_RBP_seqs_from_gene_table.sh'
 
 The script can be run as follows:
 
