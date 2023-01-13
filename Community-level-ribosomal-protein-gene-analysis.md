@@ -1,6 +1,6 @@
-This wiki encapsulates the pipeline used to analyse microbial community diversity and composition based on single-copy ribosomal protein genes. In order to follow the pipeline, you must download the community functional gene profile tables provided here __XXX___
+This wiki encapsulates the pipeline used to analyse microbial community diversity and composition based on single-copy ribosomal protein genes. In order to follow the pipeline, you must download the community functional gene profile tables provided here along with the prokaryotic gene sequence files.
 
-## Extract ribosomal protein gene names from functional gene tables
+## Extract ribosomal protein gene names 
 
 As the complete functional gene profiles have already been constructed, we can easily extract the names of genes identified as ribosomal proteins.
 
