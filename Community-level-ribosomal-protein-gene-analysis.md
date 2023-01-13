@@ -10,7 +10,9 @@ In order to make assessments on the number of genomes present in a sample and th
 
 At this point you should have a directory structure that looks like this:
 
-> RBP_protein_analysis/
+`RBP_protein_analysis/`
+     `RP_L3`
+
      RP_L3/
           RBP_L3_all_nucleotide_seqs.fa
      RP_L4/
