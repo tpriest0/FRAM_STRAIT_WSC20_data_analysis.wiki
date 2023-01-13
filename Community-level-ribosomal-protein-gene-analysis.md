@@ -1,16 +1,16 @@
 This wiki encapsulates the pipeline used to analyse microbial community diversity and composition based on single-copy ribosomal protein genes. In order to follow the pipeline, you must download the community functional gene profile tables provided here __XXX___
 
-# Extract ribosomal protein gene names from functional gene tables
+## Extract ribosomal protein gene names from functional gene tables
 
-# Extract ribosomal protein gene sequences
+## Extract ribosomal protein gene sequences
 
-# Cluster ribosomal protein gene sequences
+## Cluster ribosomal protein gene sequences
 
 In order to make assessments on the number of genomes present in a sample and the phylogenetic composition of communities, the RBP gene sequences will be clustered based on previously published average nucleotide identity thresholds - OLM PAPER LINK.
 
-# Estimate the number of genomes present in each sample
+## Estimate the number of genomes present in each sample
 
-## Cluster RBP gene seqs
+### Cluster RBP gene seqs
 
 To increase the reliability of our genome count estimation, we will make use of four different ribosomal proteins that have been shown to be highly recoverable and exhibit good species-delineation ANI accuracy - RBP_L3, RBP_L4, RBP_L6, RBP_S8.
 
@@ -41,21 +41,21 @@ The output of the above commands will be three files with the suffixes '_cluster
 
 Using the 'cluster.tsv' file, we can now identify species representatives and determine their relative abundance in each sample:
 
-### Determine the number of RBP L6 genes per sample
+#### Determine the number of RBP L6 genes per sample
 
 `awk '{FS=OFS="\t"}{gsub("-read.*","",$2)}1' RP_L6_all_nucleotide_seqs_clustered_cluster.tsv | awk '{FS=OFS="\t"}{print $2,"1"}' | sort -k1,1 | awk '{FS=OFS="\t"}FNR==NR{a[$1]+=$2;}END{for (i in a) print i,a[i]}' > RBP_L6_num_genes_per_sample.txt`
 
-### Define species names for the representative sequences and create a species name to original gene name file
+#### Define species names for the representative sequences and create a species name to original gene name file
 
 `awk '{FS=OFS="\t"}{print $1,"1"}' RP_L6_all_nucleotide_seqs_clustered_cluster.tsv | awk '{FS=OFS="\t"}FNR==NR{a[$1]+=$2;}END{for (i in a) print i,a[i]}' | awk '{FS=OFS="\t"}{print "species_"i++,$1}' > RBP_L6_species_name_to_gene_name.txt`
 
-### Determine relative abundance
+#### Determine relative abundance
 
 `awk '{FS=OFS="\t"}{gsub("-read.*","",$2)}1' RP_L6_all_nucleotide_seqs_clustered_cluster.tsv | awk '{FS=OFS="\t"}{print $1"&"$2,"1"}' | sort -k1,1 -k2,2 | awk '{FS=OFS="\t"}FNR==NR{a[$1]+=$2;}END{for (i in a) print i,a[i]}' | sed 's/&/\t/' > RBP_L6_species_count_raw_per_sample.tmp`
 
 `awk '{FS=OFS="\t"}FNR==NR{a[$1]=$2;next}{if ($2 in a) print $1,$2,$3,a[$2]}' RBP_L6_num_genes_per_sample.txt RBP_L6_species_count_per_sample.tmp | awk '{FS=OFS="\t"}{print $1,$2,$3,($3/$4)*100}' > RBP_L6_species_count_per_sample_norm.tmp`
 
-### Combine abundance information with the species names for the final table output
+#### Combine abundance information with the species names for the final table output
 
 `awk '{FS=OFS="\t"}FNR==NR{a[$2]=$1;next}{if ($1 in a) print a[$1],$1,$2,$3,$4}' FRAM_WSC20_RBP_L6_species_name_to_gene_name.txt FRAM_WSC20_RBP_L6_species_count_per_sample_norm.tmp > FRAM_WSC20_RBP_L6_species_reps_raw_and_norm_abund.txt`
 
