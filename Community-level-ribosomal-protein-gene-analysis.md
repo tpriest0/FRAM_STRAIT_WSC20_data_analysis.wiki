@@ -2,6 +2,14 @@ This wiki encapsulates the pipeline used to analyse microbial community diversit
 
 ## Extract ribosomal protein gene names from functional gene tables
 
+As the complete functional gene profiles have already been constructed, we can easily extract the names of genes identified as ribosomal proteins.
+
+For this step, a simple bash script is provided under the Scripts folder of this directory - called 'Extract_RBP_seqs_from_gene_table.sh'
+
+The script can be run as follows:
+
+`for i in S8_SRF S8_BML S10_SRF S10_BML S25_SRF S25_BML S26_SRF S26_BML ; do bash Extract_RBP_seqs_from_gene_table.sh ${i} ; done`
+
 ## Extract ribosomal protein gene sequences
 
 ## Cluster ribosomal protein gene sequences
