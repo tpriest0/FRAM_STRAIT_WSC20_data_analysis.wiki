@@ -1,4 +1,21 @@
-This wiki encapsulates the pipeline used to analyse microbial community diversity and composition based on single-copy ribosomal protein genes. In order to follow the pipeline, you must download the community functional gene profile tables provided here along with the prokaryotic gene sequence files.
+This wiki encapsulates the pipeline used to analyse microbial community diversity and composition based on single-copy ribosomal protein genes. 
+
+In order to follow the pipeline, you need to have the functional gene profile tables (available here) and the prokaryotic gene sequence files (available here).
+
+After downloading the files. You need to structure your directory as follows:
+
+
+````
+S8_SRF/
+     S8_SRF_gene_table_complete_with_taxomnomy.txt
+     S8_SRF_prokarya_genes.fa
+     S8_SRF_prokarya_genes.faa
+S8_BML/
+     S8_BML_gene_table_complete_with_taxomnomy.txt
+     S8_BML_prokarya_genes.fa
+     S8_BML_prokarya_genes.faa
+...
+````
 
 ## Extract ribosomal protein gene names 
 
