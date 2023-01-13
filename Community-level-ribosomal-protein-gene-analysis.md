@@ -10,7 +10,7 @@ In order to make assessments on the number of genomes present in a sample and th
 
 At this point you should have a directory structure that looks like this:
 
-`RBP_protein_analysis/
+> RBP_protein_analysis/
      RP_L3/
           RBP_L3_all_nucleotide_seqs.fa
      RP_L4/
@@ -19,7 +19,7 @@ At this point you should have a directory structure that looks like this:
           RBP_L6_all_nucleotide_seqs.fa
      RP_S8/
           RBP_S8_all_nucleotide_seqs.fa
-     etc...`
+     etc...
 
 The ribosomal protein gene nucleotide sequences will be clustered using mmseqs2 along with their predetermined ANI thresholds:
 
