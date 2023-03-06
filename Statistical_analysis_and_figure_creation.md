@@ -1,0 +1,20 @@
+This wiki page provides a brief insight into obtaining the necessary data files, replicating the statistical analysis and reproducing the figures presented in our manuscript.
+
+### Obtaining data files
+
+All of the key data files that are required in order to replicate the statistical analysis and reproduce all of the figures presented in our manuscript are provided under the 'Data_files' section of this repository.
+
+The files should be downloaded into a single directory that will then act as the working directory for the R Script
+
+### Replicating statistical analysis and reproducing figures
+
+Once you have obtained the data files, you can download the R scripts provided in order to replicate our analysis and reproduce the figures. There are two R scripts provided under the 'Scripts' section of this repository:
+
+1. FRAM_WSC20_statistics_and_main_figures.R
+2. FRAM_WSC20_statistics_and_supplementary_figures.R
+
+All of the input files required to run these scripts are provided.
+
+The only modification that needs to be made to the script, is defining the working directory - which should be set to where you downloaded the data files.
+
+The R scripts will generate all of the figures presented in the manuscript except for Figure 1, which is a bathymetric map generated in QGIS (although the CTD profile generation is included in the scripts), and Figure 6, which is a phylogenetic tree produced in iToL. In most cases, the script will output the exact figure presented, but in some cases, modifications of the colours and legend were made post-R (using Inkscape). However the post R modifications was restricted only to colours, legend labels or sample labels.
