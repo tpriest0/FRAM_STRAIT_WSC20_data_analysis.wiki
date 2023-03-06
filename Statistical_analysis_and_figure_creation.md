@@ -8,12 +8,12 @@ The files should be downloaded into a single directory that will then act as the
 
 ### Replicating statistical analysis and reproducing figures
 
-Once you have obtained the data files, you can download the R scripts provided in order to replicate our analysis and reproduce the figures. There are two R scripts provided under the 'Scripts' section of this repository:
+Once you have obtained the data files, you can download the R scripts provided in order to replicate our analysis and reproduce the figures. There are two R scripts provided under the [Scripts](https://github.com/tpriest0/FRAM_STRAIT_WSC20_data_analysis/tree/main/Scripts) section of this repository:
 
 1. FRAM_WSC20_statistics_and_main_figures.R
 2. FRAM_WSC20_statistics_and_supplementary_figures.R
 
-All of the input files required to run these scripts are provided.
+All of the input files required to run these scripts are provided under the Data_files section.
 
 The only modification that needs to be made to the script, is defining the working directory - which should be set to where you downloaded the data files.
 
