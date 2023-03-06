@@ -10,8 +10,7 @@ All annotation steps were performed using either diamond blast (v2.0.11) or HMME
 
 ### Step 1: Prediction of open read frames and initial gene annotation
 
-Open reading frames were predicted and an initial gene annotation obtained using Prokka (v1.14.6):
-run_FragGeneScan.pl -genome=${NAME}-new.fa -out=${NAME}/${NAME} -complete=1 -train=sanger_5 -thread=${THREADS}
+Open reading frames were predicted and an initial gene annotation obtained using Fraggenescan (v1.31):
 
 `run_FragGeneScan.pl -genome=FILENAME.fa -out=FILENAME_output -complete=1 -train=sanger_5 -thread=8`
 
