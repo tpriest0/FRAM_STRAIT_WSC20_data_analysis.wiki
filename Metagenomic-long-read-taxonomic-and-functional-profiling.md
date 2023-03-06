@@ -2,7 +2,7 @@
 
 The metagenomic HiFi reads were functionally annotated using a custom bash script. The bash script effectively runs a number of different annotation steps in sequence and then combines the outputs into a tabular format. 
 
-Outlined below are the steps that are taken within the bash script in terms of searching against databases. 
+Outlined below are the steps that are taken within the bash script in terms of searching against databases. In addition, we have included the links to where the databases were derived from. To be clear with each of the commands shown, the database used is stated as 'databases/X', where X is replaced by the specific database in question. These values should be replaced by your location of the databases along with input and output file names where necessary.
 
 The initial input used is the fasta formatted raw read file containing PacBio HiFi reads.
 
@@ -23,7 +23,7 @@ The dBCAN v10 and the CAZyDB (09242021 release) databases were downloaded from h
 
 The dbCAN database was converted into a hmm profile database and queried against using HMMER with the following command:
 
-`hmmscan --domtblout OUTPUT.dbCAN.out.dm --cpu 1 -E 1e-5 dbCAN-HMMdb-V10.txt INPUT.faa > OUTPUT.dbCAN.out`
+`hmmscan --domtblout OUTPUT.dbCAN.out.dm --cpu 1 -E 1e-5 databases/dbCAN-HMMdb-V10.txt INPUT.faa > OUTPUT.dbCAN.out`
 
 The output domain hits were subsequently filtered by applying a "Minimum query coverage of 40%" threshold.
 
@@ -31,7 +31,7 @@ The genes that had a successful hit to the dbCAN database were then extracted an
 
 The CAZyDB database was converted into a diamond blast (v2) database and queried against using diamond blastp with the following command:
 
-`diamond blastp -q OUTPUT_hits_from_dbcan_search.faa -d cazydb_2021_database.dmnd -p 20 -b 5 -o INPUT_CAZyme_seqs_diamond.out --outfmt 6 -k 15 --evalue 1e-20 --query-cover 40 --id 30 --more-sensitive --quiet`
+`diamond blastp -q OUTPUT_hits_from_dbcan_search.faa -d databases/cazydb_2021_database.dmnd -p 20 -b 5 -o INPUT_CAZyme_seqs_diamond.out --outfmt 6 -k 15 --evalue 1e-20 --query-cover 40 --id 30 --more-sensitive --quiet`
 
 ### Step 3: Annotation of TonB-dependent transports (TBDT's)
 
@@ -39,7 +39,7 @@ A single, local HMM profile database was made using all available TIGRFAM HMM pr
 
 This database was then searched using the following command:
 
-`hmmscan --domtblout OUTPUT.TonB.out.dm --cpu 1 --cut_ga TonB_TIGRFAMS.txt INPUT.faa > OUTPUT.TonB.out`
+`hmmscan --domtblout OUTPUT.TonB.out.dm --cpu 1 --cut_ga databases/TonB_TIGRFAMS.txt INPUT.faa > OUTPUT.TonB.out`
 
 The output domain hits were subsequently filtered by a minimum query coverage of 40% and a minimum e-value threshold of 1E-5.
 
@@ -49,7 +49,7 @@ The SulfAtlas datbase (v1.3) was downloaded from - http://application.sb-roscoff
 
 Gene sequences were queried against the database using the following command:
 
-`diamond blastp -q INPUT.faa -d sulfatlas_v1.3.dmnd -p 20 -b 5 -o OUTPUT.SulfAtlas_hits.out --outfmt 6 -k 1 --evalue 1e-5 --query-cover 50 --id 40 --sensitive --quiet`
+`diamond blastp -q INPUT.faa -d databases/sulfatlas_v1.3.dmnd -p 20 -b 5 -o OUTPUT.SulfAtlas_hits.out --outfmt 6 -k 1 --evalue 1e-5 --query-cover 50 --id 40 --sensitive --quiet`
 
 ### Step 5: Annotation of peptidases
 
@@ -57,15 +57,15 @@ The MEROPS datbase (v12.1) was downloaded from - https://www.ebi.ac.uk/merops/do
 
 Gene sequences were queried against the database using the following command:
 
-`diamond blastp -q INPUT.faa -d merops_scan_12_1.dmnd -p 20 -b 5 -o OUTPUT.MEROPS_hits.out --outfmt 6 -k 1 --evalue 1e-5 --query-cover 50 --id 40 --sensitive --quiet`
+`diamond blastp -q INPUT.faa -d databases/merops_scan_12_1.dmnd -p 20 -b 5 -o OUTPUT.MEROPS_hits.out --outfmt 6 -k 1 --evalue 1e-5 --query-cover 50 --id 40 --sensitive --quiet`
 
 ### Step 6: Annotation of transporter genes
 
-Transporter genes were annotated based on their assignment to transporter gene families designated in the Transporter Classification Database (TCD). The hmm profile version of the TCD was downloaded from https://www.tcdb.org/download.php 
+Transporter genes were annotated based on their assignment to transporter gene families designated in the Transporter Classification Database (TCD). The hmm profile version of the TCD was downloaded from https://www.tcdb.org/download.php - called tcDoms.hmm
 
 Gene sequences were queried against the database using the following command:
 
-`hmmscan --domtblout OUTPUT.transporters.out.dm --cpu 1 -E 1E-10 /bioinf/home/tpriest/databases/transporters/tcDoms/tcDomsGlobal/tcDoms.hmm {INPUT.faa > OUTPUT.transporters.out`
+`hmmscan --domtblout OUTPUT.transporters.out.dm --cpu 1 -E 1E-10 databases/tcDoms.hmm {INPUT.faa > OUTPUT.transporters.out`
 
 ### Step 7: Annotation of genes using kofamscan and the KEGG database
 
@@ -73,7 +73,7 @@ The tool kofamscan (v1.3.0) was used to annotate genes against the HMM profile K
 
 Kofamscan was run using the following command:
 
-`exec_annotation -o OUTPUT_kofam_annotations.txt --profile /databases/kofam/profiles/ -k /databases/kofam/ko_list -E 0.01 --cpu=20 -f detail-tsv --report-unannotated INPUT.faa`
+`exec_annotation -o OUTPUT_kofam_annotations.txt --profile databases/kofam/profiles/ -k databases/kofam/ko_list -E 0.01 --cpu=20 -f detail-tsv --report-unannotated INPUT.faa`
 
 # Read taxonomic profiling 
 
