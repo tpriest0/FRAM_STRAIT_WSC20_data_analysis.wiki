@@ -1,9 +1,26 @@
 This wiki encapsulates the pipeline used to analyse microbial community diversity and composition based on single-copy ribosomal protein genes. 
 
-In order to follow the pipeline, you need to have the functional gene profile tables (available here) and the prokaryotic gene sequence files (available here).
+The pipeline covered on this wiki is going to be shown in two formats:
+* **Pipeline version 1:** Generic description of steps that need to be performed with associated tools and commands
+* **Pipeline version 2:** Detailed analysis pipeline using our generated gene prediction files and information in order to exactly reproduce the results
+
+## Pipeline version 1: Generic
+
+For this pipeline, the starting point will be a set of metagenomic long-read sequences.
+
+Step 1: Predict genes on long reads using Fraggenescan
+
+Step 2: Identify ribosomal protein sequences using UniProtKB / KEGG or both 
+
+Step 3: Cluster ribosomal protein gene amino acid sequences using MMSeqs2
+
+Step 4: Determine the number of genomes and species in a sample based on MMSeqs2 clustering files
+
+## Pipeline version 2: Using our predicted gene sequences and annotations to reproduce our results
+
+For this pipeline, you need to first download the gene sequences predicted from the PacBio HiFi read metagenomes, available here, and the functional and taxonomic annotation tables for these genes, available here.
 
 After downloading the files. You need to structure your directory as follows:
-
 
 ````
 S8_SRF/
@@ -17,34 +34,43 @@ S8_BML/
 ...
 ````
 
-## Create ribosomal protein gene sequence files
+Such that each metagenome sample has its own sub-directory and within that sub-directory is the gene fasta files and annotation tables for that metagenome sample.
 
-As the complete functional gene profiles have already been constructed, we can easily extract the names of genes identified as ribosomal proteins.
+#### Step 1: Extract ribosomal protein gene sequences from gene fasta files
 
-For this step, a simple bash script is provided under the [Scripts](https://github.com/tpriest0/FRAM_STRAIT_WSC_2020_data_analysis/tree/main/Scripts) folder of this directory - called 'Extract_RBP_seqs_from_gene_table.sh'
+To create ribosomal protein gene fasta files, we will use the annotation tables to identify the genes and subsequently extract them from the gene fasta files along with some additional reformatting. 
+
+We will extract 16 single-copy ribosomal protein gene files that have previously been used in [evolutionary studies](https://www.nature.com/articles/nmicrobiol201648).
+
+This step can be achieved in one command using a bash script provided under the [Scripts](https://github.com/tpriest0/FRAM_STRAIT_WSC_2020_data_analysis/tree/main/Scripts) folder of this repository - called 'Extract_RBP_seqs_from_gene_table.sh'
 
 The script can be run as follows:
 
 `for i in S8_SRF S8_BML S10_SRF S10_BML S25_SRF S25_BML S26_SRF S26_BML ; do bash Extract_RBP_seqs_from_gene_table.sh ${i} ; done`
 
-## Cluster ribosomal protein gene sequences
+The output from this script will be two, single multi-fasta files for each metagenome sample that contains ribosomal protein gene sequences in amino acid and nucleotide format.
 
-In order to make assessments on the number of genomes present in a sample and the phylogenetic composition of communities, the RBP gene sequences will be clustered based on previously published average nucleotide identity thresholds - OLM PAPER LINK. We will use four different RBP genes that were shown to have high recoverability and high species-delineation accuracy - RBP_L3, RBP_L4, RBP_L6, RBP_S8.
+#### Step 2: Cluster ribosomal protein gene amino acid sequences using MMSeqs2
 
-At this point you should have a directory structure that looks like this:
+This step is only going to be applied to four of the ribosomal protein genes that have previously been shown to have high recoverability and high species-delineation accuracy - RBP_L3, RBP_L4, RBP_L6, RBP_S8. These will be used for quantifying species later on.
 
-````
-RBP_protein_analysis/
-     RP_L3/
-          RBP_L3_all_nucleotide_seqs.fa
-     RP_L4/
-          RBP_L4_all_nucleotide_seqs.fa
-     RP_L6/
-          RBP_L6_all_nucleotide_seqs.fa
-     RP_S8/
-          RBP_S8_all_nucleotide_seqs.fa
-     etc...
-````
+For each of these four ribosomal proteins, the gene sequences in each metagenome sample will be clustered using previously determined species-level average nucleotide identity cut-off thresholds using MMSeqs2:
+
+`mmseqs easy-cluster --cov-mode 1 --cluster-mode 2 --min-seq-id 0.98 --threads 6 RBP_L3/RBP_L3_all_nucleotide_seqs.fa RBP_L3/RBP_L3_all_nucleotide_seqs_clustered RBP_L3/tmp`
+
+`mmseqs easy-cluster --cov-mode 1 --cluster-mode 2 --min-seq-id 0.98 --threads 6 RBP_L4/RBP_L4_all_nucleotide_seqs.fa RBP_L4/RBP_L4_all_nucleotide_seqs_clustered RBP_L4/tmp`
+
+`mmseqs easy-cluster --cov-mode 1 --cluster-mode 2 --min-seq-id 0.975 --threads 6 RBP_L6/RBP_L6_all_nucleotide_seqs.fa RBP_L6/RBP_L6_all_nucleotide_seqs_clustered RBP_L6tmp`
+
+`mmseqs easy-cluster --cov-mode 1 --cluster-mode 2 --min-seq-id 0.983 --threads 6 RBP_S8/RBP_S8_all_nucleotide_seqs.fa RBP_S8/RBP_S8_all_nucleotide_seqs_clustered RBP_S8/tmp`
+
+
+
+
+#### Step 3: Determine the number of genomes and species in a sample based on MMSeqs2 clustering files
+
+#### Step 4: Assign GTDB taxonomies to ribosomal protein gene clusters
+
 The ribosomal protein gene nucleotide sequences will be clustered using mmseqs2 along with their predetermined ANI thresholds:
 
 `mmseqs easy-cluster --cov-mode 1 --cluster-mode 2 --min-seq-id 0.98 --threads 6 RBP_L3/RBP_L3_all_nucleotide_seqs.fa RBP_L3/RBP_L3_all_nucleotide_seqs_clustered RBP_L3/tmp`
