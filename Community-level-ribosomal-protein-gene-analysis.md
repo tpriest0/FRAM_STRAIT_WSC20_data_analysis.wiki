@@ -1,26 +1,18 @@
 This wiki encapsulates the pipeline used to analyse microbial community diversity and composition based on single-copy ribosomal protein genes. 
 
-The pipeline covered on this wiki is going to be shown in two formats:
-* **Pipeline version 1:** Generic description of steps that need to be performed with associated tools and commands
-* **Pipeline version 2:** Detailed analysis pipeline using our generated gene prediction files and information in order to exactly reproduce the results
+The detailed pipeline provided here incorporates all of the steps and lines of code used to recreate our analysis presented in the manuscript. In order to follow the pipeline exactly, you must first download the metagenome-predicted gene sequence files and the associated gene functional and taxonomic annotation tables (information below).
 
-## Pipeline version 1: Generic
+### Downloading and setting up the data
 
-For this pipeline, the starting point will be a set of metagenomic long-read sequences.
+The metagenome-derived gene sequences and associated annotation tables can be downloaded here - https://doi.org/10.17617/3.DZSEAN
 
-Step 1: Predict genes on long reads using Fraggenescan
+There are two zipped files to downloaded:
+'Metagenome_gene_annotation_tables.zip' - this file contains a single tab-delimited file for each metagenome, with one row per gene.
+'Metagenome_gene_sequences.zip' - this file contains two multi fasta files per metagenome, which contain the amino acid and nucleotide sequences of genes predicted from the PacBio HiFi reads.
 
-Step 2: Identify ribosomal protein sequences using UniProtKB / KEGG or both 
+Once downloaded, unzip both of the directories:
 
-Step 3: Cluster ribosomal protein gene amino acid sequences using MMSeqs2
-
-Step 4: Determine the number of genomes and species in a sample based on MMSeqs2 clustering files
-
-## Pipeline version 2: Using our predicted gene sequences and annotations to reproduce our results
-
-For this pipeline, you need to first download the gene sequences predicted from the PacBio HiFi read metagenomes, available here, and the functional and taxonomic annotation tables for these genes, available here.
-
-After downloading the files. You need to structure your directory as follows:
+Before commencing with the pipeline, the directories need to be reformatted, with a single sub-directory for each metagenome and the gene fasta files and tables placed within the respective sub-directories. The resulting directory structure should look like so:
 
 ````
 S8_SRF/
