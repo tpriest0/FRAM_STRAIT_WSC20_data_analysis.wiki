@@ -1,4 +1,4 @@
-This wiki page provides a brief insight into obtaining the necessary data files, replicating the statistical analysis and reproducing the figures presented in our manuscript.
+This wiki page provides details on how to obtain the necessary data files, replicate the statistical analysis and reproduce the figures presented in our manuscript.
 
 ### Obtaining data files
 
