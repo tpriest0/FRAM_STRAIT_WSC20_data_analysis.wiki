@@ -16,17 +16,9 @@ Contigs smaller than 10 kbp were removed and the names of the contigs reformatte
 
 `anvi-script-reformat-fasta SAMPLE1_flye_output/assembly.fasta -o SAMPLE1_flye_output/SAMPLE1_10kbp_contigs.fa -l 10000 --simplify-names`
 
-The sample name was then added to the beginning of each contig (necessary for binning tool later on). Here, the letter 'Z' is being used as delimeter between sample name and contig name:
+### Determining the sequencing depth of contigs
 
-`for f in *output/*_contigs.fa; do sed -i "s/^>/>${f%.fa}Z/g" "${f}"; done`
-
-The contig files were then concatenated into a single file that will be used throughout the rest of the binning pipeline:
-
-`cat *output/*contigs,fa > complete_contigs.fa`
-
-### Determining sequencing depth of contigs
-
-To generate depth information for the binning programs, raw reads from all nine metagenomes were recruited to each of the filtered contig files using [Minimap2](https://github.com/lh3/minimap2) v2.24 with the following command:
+To generate depth information for binning, raw reads from all eight metagenomes were recruited to each of the filtered contig files using [Minimap2](https://github.com/lh3/minimap2) v2.24 with the following command:
 
 `for i in SAMPLE1 SAMPLE2 SAMPLE3 SAMPLE4 SAMPLE5 SAMPLE6 SAMPLE7 SAMPLE8 ; do minimap2 -ax map-hifi --MD --sam-hit-only -t 10 SAMPLE1_flye_output/SAMPLE1_10kbp_contigs.fa ${i}.fasta > SAMPLE1_flye_output/SAMPLE1_10kbp_${i}_mapped.sam ; done`
 
@@ -36,11 +28,11 @@ Mapped read files were converted from sam to bam format using samtools:
 
 `for i in *.sam ; do j=$( echo $i | sed 's/.sam//' ) ; samtools view -Sh -F 4 -b ${i} > ${j}.bam ; done`
 
-Bamfiles were indexed and sorted using a script from Anvi'o (anvi-init-bam):
+Bam files were indexed and sorted using a script from Anvi'o (anvi-init-bam):
 
 `for i in *.bam ; do j=$( echo $i | sed 's/.sam//' ) ; anvi-init-bam ${i} -o ${j}_sorted.bam -T 15 ; done`
 
-Determining sequencing depth for contigs in each file using script from [Metabat2](https://bitbucket.org/berkeleylab/metabat/src/master/) : 
+The sequencing depth for contigs in each metagenome was determined using a script from [Metabat2](https://bitbucket.org/berkeleylab/metabat/src/master/) : 
 
 `jgi_summarize_bam_contig_depths --outputDepth contig_depth.txt *sorted.bam`
 
