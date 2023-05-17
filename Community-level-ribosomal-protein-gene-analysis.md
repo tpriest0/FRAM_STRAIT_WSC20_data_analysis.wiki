@@ -8,16 +8,19 @@ The metagenome-derived gene sequences and associated annotation tables can be do
 
 There are two zipped files to downloaded:
 'Metagenome_gene_annotation_tables.zip' - this file contains a single tab-delimited file for each metagenome, with one row per gene.
+
 'Metagenome_gene_sequences.zip' - this file contains two multi fasta files per metagenome, which contain the amino acid and nucleotide sequences of genes predicted from the PacBio HiFi reads.
 
 Once downloaded, unzip both of the directories:
 
 `unzip Metagenome_gene_annotation_tables.zip`
+
 `unzip Metagenome_gene_sequences.zip`
 
 Then, decompress each of the files within the directories:
 
 `for i in Metagenome_gene_annotation_tables/*.gz ; do gunzip ${i} ; done`
+
 `for i in Metagenome_gene_sequences/*.gz ; do gunzip ${i} ; done`
 
 #### Step 1: Extract ribosomal protein gene sequences from gene fasta files
