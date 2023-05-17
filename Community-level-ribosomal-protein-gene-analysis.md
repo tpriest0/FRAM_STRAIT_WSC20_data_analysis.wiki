@@ -12,21 +12,13 @@ There are two zipped files to downloaded:
 
 Once downloaded, unzip both of the directories:
 
-Before commencing with the pipeline, the directories need to be reformatted, with a single sub-directory for each metagenome and the gene fasta files and tables placed within the respective sub-directories. The resulting directory structure should look like so:
+`unzip Metagenome_gene_annotation_tables.zip`
+`unzip Metagenome_gene_sequences.zip`
 
-````
-S8_SRF/
-     S8_SRF_gene_table_complete_with_taxomnomy.txt
-     S8_SRF_prokarya_genes.fa
-     S8_SRF_prokarya_genes.faa
-S8_BML/
-     S8_BML_gene_table_complete_with_taxomnomy.txt
-     S8_BML_prokarya_genes.fa
-     S8_BML_prokarya_genes.faa
-...
-````
+Then, decompress each of the files within the directories:
 
-Such that each metagenome sample has its own sub-directory and within that sub-directory is the gene fasta files and annotation tables for that metagenome sample.
+`for i in Metagenome_gene_annotation_tables/*.gz ; do gunzip ${i} ; done`
+`for i in Metagenome_gene_sequences/*.gz ; do gunzip ${i} ; done`
 
 #### Step 1: Extract ribosomal protein gene sequences from gene fasta files
 
