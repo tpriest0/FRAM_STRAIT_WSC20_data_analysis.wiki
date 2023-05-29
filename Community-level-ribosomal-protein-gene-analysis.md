@@ -23,7 +23,7 @@ Then, decompress each of the files within the directories:
 
 `for i in Metagenome_gene_sequences/*.gz ; do gunzip ${i} ; done`
 
-#### Step 1: Extract ribosomal protein gene sequences from gene fasta files
+### Step 1: Extract ribosomal protein gene sequences from gene fasta files
 
 To create ribosomal protein gene fasta files, we will use the annotation tables to identify the genes and subsequently extract them from the gene fasta files along with some additional reformatting. 
 
@@ -37,40 +37,22 @@ The script can be run as follows:
 
 The output from this script will be two, single multi-fasta files for each metagenome sample that contains ribosomal protein gene sequences in amino acid and nucleotide format.
 
-#### Step 2: Cluster ribosomal protein gene amino acid sequences using MMSeqs2
-
-This step is only going to be applied to four of the ribosomal protein genes that have previously been shown to have high recoverability and high species-delineation accuracy - RBP_L3, RBP_L4, RBP_L6, RBP_S8. These will be used for quantifying species later on.
-
-For each of these four ribosomal proteins, the gene sequences in each metagenome sample will be clustered using previously determined species-level average nucleotide identity cut-off thresholds using MMSeqs2:
-
-`mmseqs easy-cluster --cov-mode 1 --cluster-mode 2 --min-seq-id 0.98 --threads 6 RBP_L3/RBP_L3_all_nucleotide_seqs.fa RBP_L3/RBP_L3_all_nucleotide_seqs_clustered RBP_L3/tmp`
-
-`mmseqs easy-cluster --cov-mode 1 --cluster-mode 2 --min-seq-id 0.98 --threads 6 RBP_L4/RBP_L4_all_nucleotide_seqs.fa RBP_L4/RBP_L4_all_nucleotide_seqs_clustered RBP_L4/tmp`
-
-`mmseqs easy-cluster --cov-mode 1 --cluster-mode 2 --min-seq-id 0.975 --threads 6 RBP_L6/RBP_L6_all_nucleotide_seqs.fa RBP_L6/RBP_L6_all_nucleotide_seqs_clustered RBP_L6tmp`
-
-`mmseqs easy-cluster --cov-mode 1 --cluster-mode 2 --min-seq-id 0.983 --threads 6 RBP_S8/RBP_S8_all_nucleotide_seqs.fa RBP_S8/RBP_S8_all_nucleotide_seqs_clustered RBP_S8/tmp`
-
-
-
-
-#### Step 3: Determine the number of genomes and species in a sample based on MMSeqs2 clustering files
-
-#### Step 4: Assign GTDB taxonomies to ribosomal protein gene clusters
-
-The ribosomal protein gene nucleotide sequences will be clustered using mmseqs2 along with their predetermined ANI thresholds:
-
-`mmseqs easy-cluster --cov-mode 1 --cluster-mode 2 --min-seq-id 0.98 --threads 6 RBP_L3/RBP_L3_all_nucleotide_seqs.fa RBP_L3/RBP_L3_all_nucleotide_seqs_clustered RBP_L3/tmp`
-
-`mmseqs easy-cluster --cov-mode 1 --cluster-mode 2 --min-seq-id 0.98 --threads 6 RBP_L4/RBP_L4_all_nucleotide_seqs.fa RBP_L4/RBP_L4_all_nucleotide_seqs_clustered RBP_L4/tmp`
-
-`mmseqs easy-cluster --cov-mode 1 --cluster-mode 2 --min-seq-id 0.975 --threads 6 RBP_L6/RBP_L6_all_nucleotide_seqs.fa RBP_L6/RBP_L6_all_nucleotide_seqs_clustered RBP_L6tmp`
-
-`mmseqs easy-cluster --cov-mode 1 --cluster-mode 2 --min-seq-id 0.983 --threads 6 RBP_S8/RBP_S8_all_nucleotide_seqs.fa RBP_S8/RBP_S8_all_nucleotide_seqs_clustered RBP_S8/tmp`
-
-The output of the above commands will be three files with the suffixes '_cluster.tsv' '_rep_seq.fasta' '_all_seq.fasta'.
-
 ## Estimate the number of genomes and species present in each sample
+
+To determine the number of genomes and species present in a sample, we will concentrate on four of the ribosomal protein genes that have previously been shown to be highly recoverable and exhibit a high species-delineation accuracy with define average-nucleotide identity thresholds - [See paper here](https://doi.org/10.1128/mSystems.00731-19).
+
+### Cluster the four SC-RBP genes into species-level clusters
+
+For each of the selected SC-RBPs, the gene sequences in each metagenome sample will be clustered using previously determined species-level average nucleotide identity cut-off thresholds using MMSeqs2:
+
+`mmseqs easy-cluster --cov-mode 1 --cluster-mode 2 --min-seq-id 0.98 --threads 6 RBP_L3/RBP_L3_all_nucleotide_seqs.fa RBP_L3/RBP_L3_all_nucleotide_seqs_clustered RBP_L3/tmp`
+
+`mmseqs easy-cluster --cov-mode 1 --cluster-mode 2 --min-seq-id 0.98 --threads 6 RBP_L4/RBP_L4_all_nucleotide_seqs.fa RBP_L4/RBP_L4_all_nucleotide_seqs_clustered RBP_L4/tmp`
+
+`mmseqs easy-cluster --cov-mode 1 --cluster-mode 2 --min-seq-id 0.975 --threads 6 RBP_L6/RBP_L6_all_nucleotide_seqs.fa RBP_L6/RBP_L6_all_nucleotide_seqs_clustered RBP_L6tmp`
+
+`mmseqs easy-cluster --cov-mode 1 --cluster-mode 2 --min-seq-id 0.983 --threads 6 RBP_S8/RBP_S8_all_nucleotide_seqs.fa RBP_S8/RBP_S8_all_nucleotide_seqs_clustered RBP_S8/tmp`
+
 
 ### Determine the number of genomes per sample from average number of RBP genes per sample
 
