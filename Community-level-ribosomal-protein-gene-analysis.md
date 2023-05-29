@@ -1,4 +1,4 @@
-This wiki encapsulates the pipeline used to analyse microbial community diversity and composition based on single-copy ribosomal protein genes. 
+This wiki encapsulates the pipeline used to analyse microbial community diversity and composition based on single-copy ribosomal protein (SC-RBP) genes. 
 
 The detailed pipeline provided here incorporates all of the steps and lines of code used to recreate our analysis presented in the manuscript. In order to follow the pipeline exactly, you must first download the metagenome-predicted gene sequence files and the associated gene functional and taxonomic annotation tables (information below).
 
@@ -23,11 +23,11 @@ Then, decompress each of the files within the directories:
 
 `for i in Metagenome_gene_sequences/*.gz ; do gunzip ${i} ; done`
 
-### Step 1: Extract ribosomal protein gene sequences from gene fasta files
+### Step 1: Extract SC-RBP gene sequences from gene fasta files
 
-To create ribosomal protein gene fasta files, we will use the annotation tables to identify the genes and subsequently extract them from the gene fasta files along with some additional reformatting. 
+To create SC-RBP gene fasta files, we will use the annotation tables to identify the genes and subsequently extract them from the gene fasta files along with some additional reformatting. 
 
-We will extract 16 single-copy ribosomal protein gene files that have previously been used in [evolutionary studies](https://www.nature.com/articles/nmicrobiol201648).
+We will use 16 SC-RBP genes that have previously been used in [evolutionary studies](https://www.nature.com/articles/nmicrobiol201648).
 
 This step can be achieved in one command using a bash script provided under the [Scripts](https://github.com/tpriest0/FRAM_STRAIT_WSC_2020_data_analysis/tree/main/Scripts) folder of this repository - called 'Extract_RBP_seqs_from_gene_table.sh'
 
@@ -35,23 +35,36 @@ The script can be run as follows:
 
 `for i in S8_SRF S8_BML S10_SRF S10_BML S25_SRF S25_BML S26_SRF S26_BML ; do bash Extract_RBP_seqs_from_gene_table.sh ${i} ; done`
 
-The output from this script will be two, single multi-fasta files for each metagenome sample that contains ribosomal protein gene sequences in amino acid and nucleotide format.
+The output from this script will be two, single multi-fasta files for each metagenome sample that contains SC-RBP gene sequences in amino acid and nucleotide format.
 
 ## Estimate the number of genomes and species present in each sample
 
-To determine the number of genomes and species present in a sample, we will concentrate on four of the ribosomal protein genes that have previously been shown to be highly recoverable and exhibit a high species-delineation accuracy with define average-nucleotide identity thresholds - [See paper here](https://doi.org/10.1128/mSystems.00731-19).
+To determine the number of genomes and species present in a sample, we will concentrate on four of the SC-RBP genes that have previously been shown to be highly recoverable and exhibit a high species-delineation accuracy with define average-nucleotide identity thresholds - [See paper here](https://doi.org/10.1128/mSystems.00731-19).
+
+### Create single fasta file for each of the selected SC-RBP genes
+
+Extract the selected SC-RBP genes from all metagenomes and place into a single file, within a sub-directory.
+The four commands below can be copy and pasted to do this:
+
+`mkdir Metagenome_gene_sequences/RBP_L3 && grep -A 1 'RBP_L3' Metagenome_gene_sequences/*genes_nucleotide_seqs.fa | sed 's/^.*fa-//' | sed 's/^.*fa://' | grep -v '^--' > Metagenome_gene_sequences/RBP_L3/RBP_L3_genes_all_nucleotide_seqs.fa`
+
+`mkdir Metagenome_gene_sequences/RBP_L4 && grep -A 1 'RBP_L4' Metagenome_gene_sequences/*genes_nucleotide_seqs.fa | sed 's/^.*fa-//' | sed 's/^.*fa://' | grep -v '^--' > Metagenome_gene_sequences/RBP_L4/RBP_L4_genes_all_nucleotide_seqs.fa`
+
+`mkdir Metagenome_gene_sequences/RBP_L6 && grep -A 1 'RBP_L6' Metagenome_gene_sequences/*genes_nucleotide_seqs.fa | sed 's/^.*fa-//' | sed 's/^.*fa://' | grep -v '^--' > Metagenome_gene_sequences/RBP_L6/RBP_L6_genes_all_nucleotide_seqs.fa`
+
+`mkdir Metagenome_gene_sequences/RBP_S8 && grep -A 1 'RBP_S8' Metagenome_gene_sequences/*genes_nucleotide_seqs.fa | sed 's/^.*fa-//' | sed 's/^.*fa://' | grep -v '^--' > Metagenome_gene_sequences/RBP_S8/RBP_S8_genes_all_nucleotide_seqs.fa`
 
 ### Cluster the four SC-RBP genes into species-level clusters
 
 For each of the selected SC-RBPs, the gene sequences in each metagenome sample will be clustered using previously determined species-level average nucleotide identity cut-off thresholds using MMSeqs2:
 
-`mmseqs easy-cluster --cov-mode 1 --cluster-mode 2 --min-seq-id 0.98 --threads 6 RBP_L3/RBP_L3_all_nucleotide_seqs.fa RBP_L3/RBP_L3_all_nucleotide_seqs_clustered RBP_L3/tmp`
+`mmseqs easy-cluster --cov-mode 1 --cluster-mode 2 --min-seq-id 0.98 --threads 6 Metagenome_gene_sequences/RBP_L3/RBP_L3_genes_all_nucleotide_seqs.fa Metagenome_gene_sequences/RBP_L3/RBP_L3_genes_clustered Metagenome_gene_sequences/RBP_L3/tmp`
 
-`mmseqs easy-cluster --cov-mode 1 --cluster-mode 2 --min-seq-id 0.98 --threads 6 RBP_L4/RBP_L4_all_nucleotide_seqs.fa RBP_L4/RBP_L4_all_nucleotide_seqs_clustered RBP_L4/tmp`
+`mmseqs easy-cluster --cov-mode 1 --cluster-mode 2 --min-seq-id 0.98 --threads 6 Metagenome_gene_sequences/RBP_L4/RBP_L4_genes_all_nucleotide_seqs.fa Metagenome_gene_sequences/RBP_L4/RBP_L4_genes_clustered Metagenome_gene_sequences/RBP_L4/tmp`
 
-`mmseqs easy-cluster --cov-mode 1 --cluster-mode 2 --min-seq-id 0.975 --threads 6 RBP_L6/RBP_L6_all_nucleotide_seqs.fa RBP_L6/RBP_L6_all_nucleotide_seqs_clustered RBP_L6tmp`
+`mmseqs easy-cluster --cov-mode 1 --cluster-mode 2 --min-seq-id 0.975 --threads 6 Metagenome_gene_sequences/RBP_L6/RBP_L6_genes_all_nucleotide_seqs.fa Metagenome_gene_sequences/RBP_L6/RBP_L6_genes_clustered Metagenome_gene_sequences/RBP_L6/tmp`
 
-`mmseqs easy-cluster --cov-mode 1 --cluster-mode 2 --min-seq-id 0.983 --threads 6 RBP_S8/RBP_S8_all_nucleotide_seqs.fa RBP_S8/RBP_S8_all_nucleotide_seqs_clustered RBP_S8/tmp`
+`mmseqs easy-cluster --cov-mode 1 --cluster-mode 2 --min-seq-id 0.983 --threads 6 Metagenome_gene_sequences/RBP_S8/RBP_S8_genes_all_nucleotide_seqs.fa Metagenome_gene_sequences/RBP_S8/RBP_S8_genes_clustered Metagenome_gene_sequences/RBP_S8/tmp`
 
 
 ### Determine the number of genomes per sample from average number of RBP genes per sample
