@@ -66,7 +66,6 @@ For each of the selected SC-RBPs, the gene sequences in each metagenome sample w
 
 `mmseqs easy-cluster --cov-mode 1 --cluster-mode 2 --min-seq-id 0.983 --threads 6 Metagenome_gene_sequences/RBP_S8/RBP_S8_genes_all_nucleotide_seqs.fa Metagenome_gene_sequences/RBP_S8/RBP_S8_genes_clustered Metagenome_gene_sequences/RBP_S8/tmp`
 
-
 ### Determine the number of genomes per sample from average number of RBP genes per sample
 
 The below command is for the RBP_L6 gene. Replace the input and output file names for the other three RBP genes.
