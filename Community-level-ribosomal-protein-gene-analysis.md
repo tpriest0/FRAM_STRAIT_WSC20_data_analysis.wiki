@@ -112,8 +112,12 @@ Add GTDB taxonomy to speciesID to create a species taxonomy table
 
 `awk '{FS=OFS="\t"}FNR==NR{a[$1]=$2;next}{if ($2 in a) print $1,a[$2]}' temp.txt temp1.txt | sed '1i SpeciesID\tGTDB_taxonomy' > FRAM_WSC20_species_taxa.txt`
 
+## End result
 
+By following this pipeline, you should now have two output files that can be used to assess the composition of each metagenome:
 
+1. FRAM_WSC20_species_abund.txt
+2. FRAM_WSC20_species_taxa.txt
 
 
 
