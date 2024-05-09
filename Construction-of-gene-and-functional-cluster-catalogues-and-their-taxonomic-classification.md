@@ -55,6 +55,7 @@ The number of genomes captured in each metagenome was conservatively estimated b
 We obtained the protein family HMM profiles for 16 single-copy ribosomal proteins from the TIGRFAM and PFAM databases (PF00281.14, PF00297.17, PF00347.18, PF00366.15, PF00410.14, PF00573.17, TIGR00060, TIGR01009, TIGR01044, TIGR01049, TIGR01067, TIGR01071, TIGR01079, TIGR01164, TIGR01171). These ribosomal proteins are those typically used in evolutionary tree reconstruction (see Hug et al. 2016).
 
 The hmm profiles were concatenated into a single file and a search run using the following command:
+
 `hmmscan --domtblout OUTPUT_DOMAIN_HITS.txt --cpu 10 --cut_ga ribosomal_proteins_all.hmm GENE_CLUSTER_REPS.faa`
 
 From the output domain hits, we identified all gene clusters associated with any of the single-copy ribosomal proteins. The depth of each ribosomal protein was determined based upon the number of sequences from each sample contained within the gene clusters. This resulted in a single depth value for each of the 16 single-copy ribosomal proteins across all samples. We subsequently took the mean depth value across the ribosomal proteins for each sample, resulting in a conservative estimate of the number of genomes sequenced.
