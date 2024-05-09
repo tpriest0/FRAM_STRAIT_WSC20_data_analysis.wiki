@@ -1,105 +1,63 @@
-# Read functional profiling
+This wiki page will provide an overview of the main steps taking to taxonomically classify and functionally annotate the genetic content of the PacBio HiFi read metagenomes.
 
-The metagenomic HiFi reads were functionally annotated using a custom bash script. The bash script effectively runs a number of different annotation steps in sequence and then combines the outputs into a tabular format. 
+Throughout this wiki, wherever lines of code are presented, they aim to showcase the exact parameters that were used during our analysis. However, input and output files or output prefixes are indicated with placers, such as 'INPUTFILE.fa'. 
 
-Outlined below are the steps that are taken within the bash script in terms of searching against databases. In addition, we have included the links to where the databases were derived from. To be clear with each of the commands shown, the database used is stated as 'databases/X', where X is replaced by the specific database in question. These values should be replaced by your location of the databases along with input and output file names where necessary.
+# Construction of non-redundant gene catalogue
 
-The initial input used is the fasta formatted raw read file containing PacBio HiFi reads.
+To build a microbiome-scale, non-redundant gene catalogue we utilised the raw PacBio HiFi reads.
 
-All annotation steps were performed using either diamond blast (v2.0.14) or HMMER (v3.3.2) unless otherwise stated.
+Open-reading frames were predicted using FragGeneScan with the following settings:
 
-### Step 1: Prediction of open read frames and initial gene annotation
+`run_FragGeneScan.pl -genome=INPUTFILE.fa -out=OUTPUTFILE_PREFIX -complete=1 -train=sanger_5 -threads=30`
 
-Open reading frames were predicted using Fraggenescan (v1.31):
+The resulting ORFs from each of the 47 metagenomes were concatenated into a single file (denoted below as INPUT_ORFS.faa). The concatenated ORF file (in nucleotide format) was used as an input for cd-hit to group genes into clusters at a threshold of 95% nucleotide identity, using the following code:
 
-`run_FragGeneScan.pl -genome=FILENAME.fa -out=FILENAME_output -complete=1 -train=sanger_5 -thread=8`
+`cd-hit -g 1 -aS 0.6 -d 0 -T 24 -M 300000 -c 0.95 -o cdhit_output/OUTPUT_PREFIX -i INPUT_ORFS.fa`
 
-### Step 2: Annotation of genes against UniProtKB database
+# Functional annotation of gene catalogue
 
-Genes were annotated against the UniProtKB-SwissProt database using Diamond blastp.
+The gene cluster representatives from the gene catalogue were functionally annotated against the eggnog database using the emapper.py script. To maximise computational speed of this step, the emapper.py was run in a two stage process with the following code:
 
-The database was obtained from uniprot.org on 05.2022.
+`emapper.py -m diamond --no_annot --output OUTPUT_PREFIX --output_dir eggnog_output/ \
+--data_dir eggnog_data_directory/ --cpu 25 -i GENE_CLUSTER_REPS.fa 
+--query_cover 60 --pident 40`
 
-The fasta formatted database was converted to a diamond blast databases using `diamond makedb -in uniprot_sprot.faa -db uniprot_sprot.dmnd`
+`emapper.py -m no_search --dbmem --annotate_hits_table eggnog_output/OUTPUT_PREFIX.emapper.seed_orthologs \
+--data_dir eggnog_data_directory/ --temp_dir emapper_tmp_dir --no_file_comments \
+-o eggnog_output/OUTPUT_PREFIX-OG-annotations.txt --cpu 25`
 
-Searches were performed using the following command:
+# Generation of functional cluster catalogue
 
-`diamond blastp -q SAMPLE1.faa -d databases/uniprot_sprot.dmnd -p 16 \
--b 5 -o SAMPLE1_uniprot_hits.out -k 1 --evalue 1e-10 --iterate --sensitive`
+In addition to a gene cluster catalogue, we also generated a functional cluster catalogue. This was achieved by grouping the gene clusters based on agreeing functional annotations from eggnog. 
 
-### Step 3: Annotation of genes against Pfam database
+To achieve this, we first assigned a single functional annotation to each gene cluster based on the annotation of the matching eggnog seed ortholog. The function was assigned using the information the KEGG, CAZy and PFAM columns in the emapper annotation file. However, we set a priority, to ensure only a single functional annotation for each seed ortholog. Thus, functions were assigned firstly by an annotation to a KEGG orthologous group, followed by an annotation to a CAZy, followed by an annotation to a PFAM family, while those lacking any annotations were labelled as 'Unassigned'. The below code was used for this:
 
-Genes were annotated against the Pfam database using hmmscan.
+`awk 'BEGIN{FS=OFS="\t"}{print $1,$2,$12,$19,$21}' EMAPPER_ANNOTATIONS_FILE.txt | awk 'BEGIN{FS=OFS="\t"}{if ($3 ~ /ko/) print $1,$2,$3; else if ($4 !~ /^-/) print $1,$2,$4; else if ($5 !~ /^-/) print $1,$2,$5; else print $1,$2,"Unassigned"}' > gene_clust_to_eggnog_seed_to_function.txt`
 
-The Pfam family HMM profiles (Pfam-A.hmm) was obtained from http://ftp.ebi.ac.uk/pub/databases/Pfam/current_release/
+Following this, we then identified all unique functional annotations and assigned them an alphanumeric identifier:
 
-Searches were performed using the following command:
+`cut -f3 gene_clust_to_eggnog_seed_to_function.txt | sort | uniq | awk 'BEGIN{FS=OFS="\t";x=1}{print "Func_"x++,$2}'`
 
-`hmmsearch --tblout SAMPLE1_pfam.out --domtblout SAMPLE1_pfam_domain.out --noali --cpu 10 --cut_ga databases/Pfam-A.hmm SAMPLE1.faa`
+And then we added these identifiers back into the previous table:
 
-### Step 2: Annotation of carbohydrate-active enzymes
+`awk 'BEGIN{FS=OFS="\t"}FNR==NR{a[$1]=$2;next}{if ($3 in a) print a[$1],$3,$2,$1}' > gene_clust_to_func_clust_to_function.txt`
 
-Carbohydrate-active enzymes (CAZymes) were annoted using a two-step process, including a hmmscan against the dbCAN database and diamond blastp search against the cazyDB database.
+The table generated through this process is provided here XXXXXXX.
 
-The dBCAN v10 and the CAZyDB (09242021 release) databases were downloaded from https://bcb.unl.edu/dbCAN2/download/
+The final step in this process is to build an abundance profile for the functional clusters. A raw counts file was constructed by summing the sequence counts of all the gene clusters within each function. However, these counts were further normalised by the estimated number of genomes in each metagenome before use in downstream analysis. See the below section for more details.
 
-The dbCAN database was converted into a hmm profile database and queried against using HMMER with the following command:
+# Normalisation of gene cluster and functional cluster abundances
 
-`hmmscan --domtblout SAMPLE1.dbCAN.out.dm --cpu 1 -E 1e-5 databases/dbCAN-HMMdb-V10.txt SAMPLE1.faa > SAMPLE1.dbCAN.out`
+Prior to performing any downstream analysis, the abundance of gene and functional clusters need to be normalised to account for differences in sequencing depth. This was achieved by estimating the number of genomes in each metagenome and using this number as a denominator for normalisation, resulting in counts per genome.
 
-The output domain hits were subsequently filtered by applying a "Minimum query coverage of 40%" threshold.
+To estimate the number of genomes within each metagenome, we used the mean depth of multiple single-copy ribosomal proteins.
 
-The genes that had a successful hit to the dbCAN database were then extracted and used for a search against the CAZyDB database. 
 
-The CAZyDB database was converted into a diamond blast database and queried against using diamond blastp with the following command:
 
-`diamond blastp -q SAMPLE1_hits_from_dbcan_search.faa -d databases/cazydb_2021_database.dmnd -p 20 -b 5 -o SAMPLE1_CAZyme_seqs_diamond.out --outfmt 6 -k 15 --evalue 1e-20 --query-cover 40 --id 30 --more-sensitive --quiet`
-
-### Step 3: Annotation of TonB-dependent transports (TBDT's)
-
-A single, local HMM profile database was made using all available TIGRFAM HMM profiles for TBDTs, which includes TIGR01352, TIGR01776, TIGR01778, TIGR01779, TIGR01782, TIGR01783, TIGR01785, TIGR01786, TIGR02796, TIGR02797, TIGR02803, TIGR02804, TIGR02805, TIGR04056, TIGR04057.
-
-This database was then searched using the following command:
-
-`hmmscan --domtblout SAMPLE1.TonB.out.dm --cpu 1 --cut_ga databases/TonB_TIGRFAMS.txt SAMPLE1.faa > SAMPLE1.TonB.out`
-
-The output domain hits were subsequently filtered by a minimum query coverage of 40% and a minimum e-value threshold of 1E-5.
-
-### Step 4: Annotation of sulfatases
-
-The SulfAtlas datbase (v1.3) was downloaded from - http://application.sb-roscoff.fr/blast/blast_sulfatlas/download.html - and converted into diamond v2 blast database.
-
-Gene sequences were queried against the database using the following command:
-
-`diamond blastp -q SAMPLE1.faa -d databases/sulfatlas_v1.3.dmnd -p 20 -b 5 -o SAMPLE1.SulfAtlas_hits.out --outfmt 6 -k 1 --evalue 1e-5 --query-cover 50 --id 40 --sensitive --quiet`
-
-### Step 5: Annotation of peptidases
-
-The MEROPS datbase (v12.1) was downloaded from - https://www.ebi.ac.uk/merops/download_list.shtml (merops_scan version) - and converted into diamond v2 blast database.
-
-Gene sequences were queried against the database using the following command:
-
-`diamond blastp -q SAMPLE1.faa -d databases/merops_scan_12_1.dmnd -p 20 -b 5 -o SAMPLE1.MEROPS_hits.out --outfmt 6 -k 1 --evalue 1e-5 --query-cover 50 --id 40 --sensitive --quiet`
-
-### Step 6: Annotation of transporter genes
-
-Transporter genes were annotated based on their assignment to transporter gene families designated in the Transporter Classification Database (TCD). The hmm profile version of the TCD was downloaded from https://www.tcdb.org/download.php - called tcDoms.hmm
-
-Gene sequences were queried against the database using the following command:
-
-`hmmscan --domtblout SAMPLE1.transporters.out.dm --cpu 1 -E 1E-10 databases/tcDoms.hmm SAMPLE1.faa > SAMPLE1.transporters.out`
-
-### Step 7: Annotation of genes using kofamscan and the KEGG database
-
-The tool kofamscan (v1.3.0) was used to annotate genes against the HMM profile KEGG database. The HMM profile KEGG database was downloaded from - https://www.genome.jp/ftp/db/kofam/ - in November 2021.
-
-Kofamscan was run using the following command:
-
-`exec_annotation -o SAMPLE1_kofam_annotations.txt --profile databases/kofam/profiles/ -k databases/kofam/ko_list -E 0.01 --cpu=20 -f detail-tsv --report-unannotated SAMPLE1.faa`
 
 # Read taxonomic profiling 
 
-The PacBio HiFi reads were taxonomically classified against the GTDB species-representatives. A custom pipeline was used and employed diamond blast searching against a local GTDB species representatives protein sequence database.
+The gene cluster representatives were taxonomically classified against GTDB species-representatives. A custom pipeline was used for this, which employs a diamond blast search against a local GTDB species representatives protein sequence database followed by a last common ancestor algorithm.
 
 ### Constructing protein GTDB database
 
@@ -134,13 +92,13 @@ Once these steps are complete, you can generate a diamond blastp database using 
 
 ### Taxonomic classification script
 
-Using the local GTDB protein database, a bash script was used to taxonomically classify HiFi reads.
+Using the local GTDB protein database, a bash script was used to taxonomically classify gene cluster representatives.
 
 Here is an overview of the steps performed in the script. There are several reformatting and other steps involved but these are the key ones:
 
 1) Diamond blastp search against the GTDB database. Minimal parameters are specified here for speed purposes. Quality filtration will be performed on the blast output file: 
 
-`diamond blastp --query SAMPLE1.faa --db gtdb_species_reps_protein_clustered97.db --top 5 --fast --block-size 4 --threads 25 --outfmt 100 --out SAMPLE1_alignment.daa --taxonmap accession2taxid.tsv --taxonnodes nodes.dmp`
+`diamond blastp --query GENE_CLUSTER_REPS.faa --db gtdb_species_reps_protein_clustered97.db --top 5 --fast --block-size 4 --threads 25 --outfmt 100 --out SAMPLE1_alignment.daa --taxonmap accession2taxid.tsv --taxonnodes nodes.dmp`
 
 2) Filter blast output
 
