@@ -52,72 +52,15 @@ Prior to performing any downstream analysis, the abundance of gene and functiona
 
 To estimate the number of genomes within each metagenome, we used the mean depth of multiple single-copy ribosomal proteins.
 
+We obtained the protein family HMM profiles for 16 single-copy ribosomal proteins from the PFAM database. These ribosomal proteins are those typically used in evolutionary tree reconstruction (see Hug et al., 2016).
 
+The hmm profiles were concatenated and a search run using the following command:
+`hmmscan --domtblout OUTPUT_DOMAIN_HITS.txt --cpu 10 --cut_ga ribosomal_proteins_all.hmm GENE_CLUSTER_REPS.faa`
 
+From the output domain hits, we identified all gene clusters associated with any of the single-copy ribosomal proteins. The depth of each ribosomal protein was determined based upon the number of sequences from each sample contained within the gene clusters. This resulted in a single depth value for each of the 16 single-copy ribosomal proteins across all samples. We subsequently took the mean depth value across the ribosomal proteins for each sample, resulting in a conservative estimate of the number of genomes sequenced.
 
-# Read taxonomic profiling 
+The mean depth of single-copy ribosomal proteins from each sample were used to normalise all gene cluster and functional cluster abundances prior to downstream analysis.
 
-The gene cluster representatives were taxonomically classified against GTDB species-representatives. A custom pipeline was used for this, which employs a diamond blast search against a local GTDB species representatives protein sequence database followed by a last common ancestor algorithm.
+# Gene cluster taxonomic classification
 
-### Constructing protein GTDB database
-
-Step 1: Constructing the GTDB protein blast database
-a) Download predicted gene, amino acid sequences of all GTDB species-representatives (release r202) from - https://data.ace.uq.edu.au/public/gtdb/data/releases/release202/202.0/genomic_files_reps/gtdb_proteins_aa_reps_r202.tar.gz
-
-b) Uncompress the downloaded file (keeping the compressed original). This will result in two directories, one for protein sequences of archaea representatives and one for bacteria representatives. Reformat fasta headers in both directories:
-
-`sed -i 's/ #.*//g' *.faa`
-
-b) Cluster the gene sequences from within each genome at 97% identity to remove redundancy and shrink dataset size. Once complete for archaea and bacteria representatives, combine all gene sequences into single file.
-
-`for i in *.faa; do cd-hit -g 1 -t 1 -T 15 -c 0.97 -i "$i" -o "$i"_97;done`
-
-c) Download the metadata and taxonomy information for archaea and bacteria species representatives here - https://data.ace.uq.edu.au/public/gtdb/data/releases/release202/202.0/
-
-Combine the files to have a single metadata and single taxonomy file.
-
-d) Create NCBI style taxonomy structure for GTDB protein database. This was performed using scripts provided under Nick Youngblut's github repository (https://github.com/nick-youngblut/gtdb_to_taxdump).
-
-The 'gtdb_to_taxdump.py' script can be fed both the single, combined metadata and single, combined taxonomy file to generate the nodes.dmp and nodes.dmp files. e.g. :
-
-`gtdb_to_taxdump.py -o ./ -t species_reps_metadata.tsv taxonomy.tsv`
-
-The 'gtdb_to_diamond.py' script should be given the download original tar file 'gtdb_proteins_aa_reps_r202.tar.gz' along with the generated nodes.dmp and names.dmp in order to create the prot2accession file e.g. :
-
-`gtdb_to_diamond.py -o ./ protein_faa_reps.tar.gz names.dmp nodes.dmp`
-
-Once these steps are complete, you can generate a diamond blastp database using the single, dereplicated protein sequence fasta file along with the nodes.dmp and names.dmp files, e.g. :
-
-`diamond makedb --in gtdb_species_reps_protein_clustered97.faa --db gtdb_species_reps_protein_clustered97.db --taxonmap accession2taxid.tsv --taxonnodes nodes.dmp --taxonnames names.dmp --threads 12`
-
-### Taxonomic classification script
-
-Using the local GTDB protein database, a bash script was used to taxonomically classify gene cluster representatives.
-
-Here is an overview of the steps performed in the script. There are several reformatting and other steps involved but these are the key ones:
-
-1) Diamond blastp search against the GTDB database. Minimal parameters are specified here for speed purposes. Quality filtration will be performed on the blast output file: 
-
-`diamond blastp --query GENE_CLUSTER_REPS.faa --db gtdb_species_reps_protein_clustered97.db --top 5 --fast --block-size 4 --threads 25 --outfmt 100 --out SAMPLE1_alignment.daa --taxonmap accession2taxid.tsv --taxonnodes nodes.dmp`
-
-2) Filter blast output
-
-The diamond blastp hits were filtered according to the following threshold: 
-* \>60% identity threshold
-* E-value = 1E-10
-* \>40% query coverage
-
-3) Use the Last Common Ancestor (LCA) algorithm from taxonkit (https://bioinf.shenwei.me/taxonkit/) to calculate the LCA for each gene. Example command:
-
-`while read -r line; do taxonkit lca --data-dir /databases/gtdb_taxonomic_classification_DB \`
-`-U -s "," -i 2 -j 10 ; done < SAMPLE1_GTDB_hits_refined_protein_taxid_list.txt > SAMPLE1_GTDB_hits_refined_protein_lowest_taxid.txt`
-
-4) Concatenate the assigned LCA from each gene at the read level 
-
-5) Calculate the LCA for the read based on the list of containing gene LCA's 
-
-6) Convert LCA taxid for each contig into lineage and produce a 3-column tab-delimited file in the following format:
-Column 1 = contig name, Column 2 = taxid of LCA, Column 3=Lineage of LCA. A script provided by taxonkit can be used to do this. Example command: 
-
-`while read -r line; do taxonkit lineage --data-dir /databases/gtdb_taxonomic_classification_DB \
--i 2 -j 10 ; done < SAMPLE_GTDB_hits_refined_read_lowest_taxid.txt > SAMPLE_GTDB_read_taxonomy.txt`
+To further enrich the information contained within the gene cluster catalogue, we performed a taxonomic classification against GTDB species representatives. This was undertaken using a custom pipeline that we have described previously - see here for detailed overview.
